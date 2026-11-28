@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora Music Player — free, open-source Android music player</title>
+<meta name="description" content="Nexora Music Player: free, open-source Android music player with a Musicolet-style 15-band equalizer, true 8D/16D audio, spatial audio, Ask AI and Jam listening rooms. No ads. GPL-3.0.">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<meta property="og:title" content="Nexora Music Player">
+<meta property="og:description" content="Free, open-source Android music player. 15-band equalizer, 8D/16D audio, Jam rooms. No ads.">
+<meta property="og:image" content="assets/icon.png">
+<style>
+:root{
+  --bg:#05070e; --glass:rgba(255,255,255,.07); --glass-strong:rgba(255,255,255,.12);
+  --stroke:rgba(255,255,255,.16); --text:#eef1f8; --dim:#9aa3b5; --accent:#7c4dff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;
+  background:var(--bg); color:var(--text); overflow-x:hidden; line-height:1.6;
+}
+.blobs{position:fixed; inset:0; z-index:-1; overflow:hidden; filter:blur(90px); opacity:.55}
+.blob{position:absolute; border-radius:50%}
+.b1{width:45vw;height:45vw;background:#3a1d8f;top:-12%;left:-10%;animation:drift 26s ease-in-out infinite alternate}
+.b2{width:38vw;height:38vw;background:#123f9e;top:10%;right:-12%;animation:drift 32s ease-in-out infinite alternate-reverse}
+.b3{width:40vw;height:40vw;background:#00594d;bottom:-15%;right:5%;animation:drift 28s ease-in-out infinite alternate}
+.b4{width:32vw;height:32vw;background:#6e1240;bottom:-8%;left:15%;animation:drift 34s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(6vw,4vh) scale(1.15)}}
+.wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+nav{position:sticky;top:14px;z-index:50}
+.navbar{
+  display:flex;align-items:center;gap:18px;padding:12px 20px;border-radius:22px;
+  background:rgba(10,13,24,.55);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);
+  border:1px solid var(--stroke); box-shadow:0 8px 32px rgba(0,0,0,.45);
+}
+.navbar img{width:34px;height:34px;border-radius:9px}
+.brand{font-weight:700;letter-spacing:.5px;margin-right:auto}
+.navbar a{color:var(--dim);text-decoration:none;font-size:.92rem}
+.navbar a:hover{color:#fff}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:84px 0 56px}
+.hero .icon{
+  width:148px;height:148px;border-radius:34px;
+  box-shadow:0 24px 70px rgba(124,77,255,.35),0 8px 24px rgba(0,0,0,.5);
+  animation:float 5s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.hero h1{font-size:clamp(2.2rem,6vw,3.4rem);margin:30px 0 6px;letter-spacing:-1px;
+  background:linear-gradient(120deg,#fff 30%,#b8a6ff 70%,#6ee7d8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{color:var(--dim);max-width:620px;font-size:1.06rem}
+.badges{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.badge{padding:7px 16px;border-radius:999px;font-size:.82rem;color:#dcdff0;
+  background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(12px)}
+.cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:34px}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:999px;
+  text-decoration:none;font-weight:600;font-size:1rem;transition:transform .15s ease, box-shadow .15s ease;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{
+  color:#fff;background:linear-gradient(120deg,#7c4dff,#2f6bff 55%,#00c2a8);
+  box-shadow:0 10px 34px rgba(84,80,255,.45);
+}
+.btn.ghost{
+  color:#fff;background:var(--glass);border:1px solid var(--stroke);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+section{padding:56px 0}
+h2{font-size:clamp(1.5rem,4vw,2rem);margin-bottom:8px;letter-spacing:-.5px}
+.section-sub{color:var(--dim);margin-bottom:34px;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{
+  padding:24px;border-radius:22px;background:var(--glass);border:1px solid var(--stroke);
+  backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
+  transition:transform .18s ease, background .18s ease;
+}
+.card:hover{transform:translateY(-4px);background:var(--glass-strong)}
+.card .emoji{font-size:1.6rem;display:block;margin-bottom:12px}
+.card h3{font-size:1.02rem;margin-bottom:6px}
+.card p{color:var(--dim);font-size:.9rem}
+.shots{display:flex;gap:16px;overflow-x:auto;padding:6px 4px 22px;scroll-snap-type:x mandatory}
+.shots img{
+  height:420px;border-radius:22px;border:1px solid var(--stroke);scroll-snap-align:center;
+  box-shadow:0 14px 44px rgba(0,0,0,.5);flex:0 0 auto;
+}
+.download{
+  text-align:center;padding:56px 30px;border-radius:30px;
+  background:linear-gradient(160deg,rgba(124,77,255,.16),rgba(0,194,168,.10) 60%,rgba(255,255,255,.05));
+  border:1px solid var(--stroke);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+.download h2{margin-bottom:8px}
+.download p{color:var(--dim);max-width:520px;margin:0 auto 26px}
+.altlinks{margin-top:18px;font-size:.9rem;color:var(--dim)}
+.altlinks a{color:#b8a6ff}
+footer{padding:40px 0 60px;color:var(--dim);font-size:.85rem;text-align:center}
+footer a{color:#b8a6ff}
+@media (max-width:640px){
+  .hero .icon{width:118px;height:118px}
+  .shots img{height:330px}
+  .navbar{gap:10px;padding:10px 14px}
+  .navbar a:not(.btn){display:none}
+}
+</style>
+</head>
+<body>
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+
+<div class="wrap">
+<nav><div class="navbar">
+  <img src="assets/icon-192.png" alt="Nexora icon">
+  <span class="brand">NEXORA</span>
+  <a href="#features">Features</a>
+  <a href="#screens">Screenshots</a>
+  <a href="https://github.com/mdsarimsd-ui/nexora-music-player">GitHub</a>
+  <a class="btn primary" style="padding:9px 20px;font-size:.9rem" href="https://github.com/mdsarimsd-ui/nexora-music-player/releases/latest">Download</a>
+</div></nav>
+
+<header class="hero">
+  <img class="icon" src="assets/icon.png" alt="Nexora Music Player liquid-glass app icon">
+  <h1>Nexora Music Player</h1>
+  <p class="sub">Free, open-source Android music player with a Musicolet-style 15-band equalizer, true 8D &amp; 16D audio, spatial sound, Ask AI and Jam listening rooms.</p>
+  <div class="badges">
+    <span class="badge">GPL-3.0 open source</span>
+    <span class="badge">No ads</span>
+    <span class="badge">Android 7.0+</span>
+    <span class="badge">Made in India</span>
+  </div>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/mdsarimsd-ui/nexora-music-player/releases/latest">⬇ Download free APK</a>
+    <a class="btn ghost" href="https://github.com/mdsarimsd-ui/nexora-music-player">View on GitHub</a>
+  </div>
+</header>
+
+<section id="features">
+  <h2>Everything a music nerd wants</h2>
+  <p class="section-sub">Built by a listener, for listeners. Every release tunes the sound further.</p>
+  <div class="grid">
+    <div class="card"><span class="emoji">🎚️</span><h3>15-band equalizer</h3><p>Musicolet-style band layout with presets and AutoEQ, tuned for smooth, fatigue-free listening.</p></div>
+    <div class="card"><span class="emoji">🎧</span><h3>True 8D &amp; 16D audio</h3><p>Real rotating spatialization with ear-balance protection, not a cheap pan effect.</p></div>
+    <div class="card"><span class="emoji">🌀</span><h3>Spatial &amp; bass engines</h3><p>Spatial widening, bass boost and 3D surround that stay clean at high volume.</p></div>
+    <div class="card"><span class="emoji">🔥</span><h3>Trending feed</h3><p>Stream YouTube Music trends by country and genre, built from what the world is playing.</p></div>
+    <div class="card"><span class="emoji">✨</span><h3>Ask AI</h3><p>A glass floating assistant that finds songs, explains artists and builds your queue.</p></div>
+    <div class="card"><span class="emoji">🫂</span><h3>Jam rooms</h3><p>Listen together in real time. Share an invite link, everyone hears the same song.</p></div>
+    <div class="card"><span class="emoji">🪟</span><h3>Liquid-glass UI</h3><p>Frosted panels, a dynamic notch pill and a lock-screen player that feel like iOS 27.</p></div>
+    <div class="card"><span class="emoji">🔓</span><h3>Open source, no ads</h3><p>GPL-3.0, zero trackers, zero ads, free forever. Your library stays yours.</p></div>
+  </div>
+</section>
+
+<section id="screens">
+  <h2>Screenshots</h2>
+  <p class="section-sub">Real screens from the app, nothing mocked up.</p>
+  <div class="shots">
+    <img src="assets/shots/home-trending.jpg" alt="Nexora trending feed" loading="lazy">
+    <img src="assets/shots/player-16d.jpg" alt="Nexora 16D audio player" loading="lazy">
+    <img src="assets/shots/equalizer.jpg" alt="Nexora 15-band equalizer" loading="lazy">
+    <img src="assets/shots/equalizer-presets.jpg" alt="Nexora equalizer presets" loading="lazy">
+    <img src="assets/shots/queue.jpg" alt="Nexora queue" loading="lazy">
+    <img src="assets/shots/ask-ai.jpg" alt="Nexora Ask AI" loading="lazy">
+    <img src="assets/shots/jam-create.jpg" alt="Nexora Jam room" loading="lazy">
+    <img src="assets/shots/appearance.jpg" alt="Nexora appearance settings" loading="lazy">
+  </div>
+</section>
+
+<section>
+  <div class="download" id="download">
+    <h2>Get Nexora free</h2>
+    <p>Grab the latest APK from GitHub releases. Also listed on APKPure and IzzyOnDroid.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/mdsarimsd-ui/nexora-music-player/releases/latest">⬇ Download latest APK</a>
+      <a class="btn ghost" href="https://apt.izzysoft.de/fdroid/index/apk/com.nexora.app">IzzyOnDroid</a>
+    </div>
+    <p class="altlinks">Play Protect may warn about APKs outside the Play Store — tap <em>Install anyway</em>. Source code is public, so you can always check what it does.</p>
+  </div>
+</section>
+
+<footer>
+  <p>Nexora Music Player — GPL-3.0. Built by <a href="https://github.com/mdsarimsd-ui">Sarim Siddiqui</a>.</p>
+  <p><a href="https://github.com/mdsarimsd-ui/nexora-music-player">Source code</a> · <a href="https://github.com/mdsarimsd-ui/nexora-music-player/releases">Releases</a> · <a href="https://mdsarimsd-ui.github.io/nexora-jam/">Jam</a></p>
+</footer>
+</div>
+</body>
+</html>
