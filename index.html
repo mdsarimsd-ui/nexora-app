@@ -234,7 +234,7 @@ footer a:hover{text-decoration:underline}
     <span class="badge">Made in India</span>
   </div>
   <div class="cta">
-    <a class="btn primary" href="https://github.com/mdsarimsd-ui/nexora-music-player/releases/latest"><span class="shine"></span>&#11015; Download free APK</a>
+    <a class="btn primary" href="https://github.com/mdsarimsd-ui/nexora-music-player/releases/latest" data-dl><span class="shine"></span>&#11015; Download free APK</a>
     <a class="btn ghost" href="https://github.com/mdsarimsd-ui/nexora-music-player"><span class="shine"></span>View on GitHub</a>
   </div>
 </header>
@@ -285,10 +285,9 @@ footer a:hover{text-decoration:underline}
 <section>
   <div class="download reveal" id="download">
     <h2>Get Nexora free</h2>
-    <p>Grab the latest APK from GitHub releases. Also listed on APKPure and IzzyOnDroid.</p>
+    <p>One tap starts the latest APK download straight from GitHub releases. No scrolling through release pages. IzzyOnDroid listing is under review.</p>
     <div class="cta">
-      <a class="btn primary" href="https://github.com/mdsarimsd-ui/nexora-music-player/releases/latest"><span class="shine"></span>&#11015; Download latest APK</a>
-      <a class="btn ghost" href="https://apt.izzysoft.de/fdroid/index/apk/com.nexora.app"><span class="shine"></span>IzzyOnDroid</a>
+      <a class="btn primary" href="https://github.com/mdsarimsd-ui/nexora-music-player/releases/latest" data-dl><span class="shine"></span>&#11015; Download latest APK</a>
     </div>
     <p class="altlinks">Play Protect may warn about APKs outside the Play Store — tap <em>Install anyway</em>. Source code is public, so you can always check what it does.</p>
   </div>
@@ -413,6 +412,27 @@ if(!isTouch && !reduce){
   });
 }
 })();
+</script>
+<script>
+document.querySelectorAll('[data-dl]').forEach(function(btn){
+  btn.addEventListener('click', function(ev){
+    ev.preventDefault();
+    var orig = btn.innerHTML;
+    btn.innerHTML = '<span class="shine"></span>Fetching latest version…';
+    fetch('https://api.github.com/repos/mdsarimsd-ui/nexora-music-player/releases/latest')
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        var apk = (j.assets || []).filter(function(a){ return /\.apk$/i.test(a.name); })[0];
+        if(!apk) throw new Error('no apk asset');
+        btn.innerHTML = '<span class="shine"></span>Downloading ' + (j.tag_name || 'latest') + '…';
+        window.location.href = apk.browser_download_url;
+        setTimeout(function(){ btn.innerHTML = orig; }, 6000);
+      })
+      .catch(function(){
+        window.location.href = 'https://github.com/mdsarimsd-ui/nexora-music-player/releases/latest';
+      });
+  });
+});
 </script>
 </body>
 </html>
