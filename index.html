@@ -23,7 +23,7 @@ body{
 }
 ::selection{background:rgba(139,92,255,.45)}
 /* ---------- aurora background ---------- */
-.aurora{position:fixed; inset:-20%; z-index:-2; filter:blur(70px) saturate(1.5); opacity:.8;
+.aurora{position:fixed; inset:-20%; z-index:-2; filter:blur(64px) saturate(1.65); opacity:1;
   background:
    radial-gradient(38% 42% at 18% 22%, rgba(139,92,255,.75) 0%, transparent 70%),
    radial-gradient(34% 38% at 82% 18%, rgba(47,139,255,.7) 0%, transparent 70%),
@@ -97,7 +97,7 @@ nav{position:sticky; top:14px; z-index:50; padding:0 6px}
 .hero p.sub{color:var(--dim); max-width:640px; font-size:1.08rem}
 .hero p.sub strong{color:#e6e9f5; font-weight:600}
 .badges{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:24px}
-.badge{padding:8px 17px; border-radius:999px; font-size:.82rem; color:#e3e6f2;
+.badge{padding:8px 17px; border-radius:999px; font-size:.82rem; color:#eef0f8;
   background:var(--glass); border:1px solid var(--stroke); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
   transition:transform .25s ease, border-color .25s ease}
 .badge:hover{transform:translateY(-3px); border-color:rgba(139,92,255,.6)}
@@ -123,8 +123,8 @@ nav{position:sticky; top:14px; z-index:50; padding:0 6px}
 .btn-mini{padding:9px 20px; font-size:.88rem; border-radius:999px}
 /* ---------- marquee ---------- */
 .marquee{overflow:hidden; white-space:nowrap; padding:20px 0 8px; position:relative;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
-  mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);}
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);}
 .marquee-track{display:inline-flex; gap:44px; animation:scrollX 26s linear infinite; will-change:transform}
 .marquee-track span{font-weight:800; font-size:1.15rem; letter-spacing:2px; text-transform:uppercase;
   background:linear-gradient(90deg,rgba(255,255,255,.75),rgba(255,255,255,.28)); -webkit-background-clip:text; background-clip:text; color:transparent;}
@@ -261,15 +261,15 @@ footer a:hover{text-decoration:underline}
 <section id="screens">
   <h2 class="reveal">Screenshots</h2>
   <p class="section-sub reveal">Real screens from the app, nothing mocked up. Drag or swipe the strip.</p>
-  <div class="shots" id="shots">
-    <div class="shot tilt reveal"><img src="assets/shots/home-trending.jpg" alt="Nexora trending feed" loading="lazy"></div>
-    <div class="shot tilt reveal"><img src="assets/shots/player-16d.jpg" alt="Nexora 16D audio player" loading="lazy"></div>
-    <div class="shot tilt reveal"><img src="assets/shots/equalizer.jpg" alt="Nexora 15-band equalizer" loading="lazy"></div>
-    <div class="shot tilt reveal"><img src="assets/shots/equalizer-presets.jpg" alt="Nexora equalizer presets" loading="lazy"></div>
-    <div class="shot tilt reveal"><img src="assets/shots/queue.jpg" alt="Nexora queue" loading="lazy"></div>
-    <div class="shot tilt reveal"><img src="assets/shots/ask-ai.jpg" alt="Nexora Ask AI" loading="lazy"></div>
-    <div class="shot tilt reveal"><img src="assets/shots/jam-create.jpg" alt="Nexora Jam room" loading="lazy"></div>
-    <div class="shot tilt reveal"><img src="assets/shots/appearance.jpg" alt="Nexora appearance settings" loading="lazy"></div>
+  <div class="shots reveal" id="shots">
+    <div class="shot tilt"><img src="assets/shots/home-trending.jpg" alt="Nexora trending feed" loading="lazy"></div>
+    <div class="shot tilt"><img src="assets/shots/player-16d.jpg" alt="Nexora 16D audio player" loading="lazy"></div>
+    <div class="shot tilt"><img src="assets/shots/equalizer.jpg" alt="Nexora 15-band equalizer" loading="lazy"></div>
+    <div class="shot tilt"><img src="assets/shots/equalizer-presets.jpg" alt="Nexora equalizer presets" loading="lazy"></div>
+    <div class="shot tilt"><img src="assets/shots/queue.jpg" alt="Nexora queue" loading="lazy"></div>
+    <div class="shot tilt"><img src="assets/shots/ask-ai.jpg" alt="Nexora Ask AI" loading="lazy"></div>
+    <div class="shot tilt"><img src="assets/shots/jam-create.jpg" alt="Nexora Jam room" loading="lazy"></div>
+    <div class="shot tilt"><img src="assets/shots/appearance.jpg" alt="Nexora appearance settings" loading="lazy"></div>
   </div>
 </section>
 
@@ -356,6 +356,13 @@ var cio = 'IntersectionObserver' in window ? new IntersectionObserver(function(e
 }, {threshold:.5}) : null;
 document.querySelectorAll('[data-count]').forEach(function(el){
   if(cio) cio.observe(el); else el.textContent = el.dataset.count; });
+
+/* safety net: never leave content invisible */
+addEventListener('load', function(){
+  setTimeout(function(){
+    document.querySelectorAll('.reveal:not(.in)').forEach(function(el){ el.classList.add('in'); });
+  }, 4000);
+});
 
 /* duplicate marquee for seamless loop */
 var mt = document.getElementById('mtrack');
