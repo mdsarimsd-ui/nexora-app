@@ -12,7 +12,7 @@
 <style>
 :root{
   --bg:#060913; --glass:rgba(255,255,255,.07); --glass-strong:rgba(255,255,255,.13);
-  --stroke:rgba(255,255,255,.18); --text:#f2f4fb; --dim:#a6aec2;
+  --stroke:rgba(255,255,255,.2); --text:#f6f7fd; --dim:#b4bcd2;
   --p1:#8b5cff; --p2:#2f8bff; --p3:#00e0c0; --p4:#ff5fa8;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -307,10 +307,13 @@ var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var isTouch = window.matchMedia('(hover: none)').matches;
 
 /* splash */
-window.addEventListener('load', function(){
-  setTimeout(function(){ document.getElementById('splash').classList.add('gone'); }, 350);
-});
-setTimeout(function(){ document.getElementById('splash').classList.add('gone'); }, 1800);
+function killSplash(){
+  var sp = document.getElementById('splash');
+  if(sp){ sp.classList.add('gone'); setTimeout(function(){ sp.style.display = 'none'; }, 600); }
+}
+setTimeout(killSplash, 700);
+if(document.readyState !== 'loading'){ setTimeout(killSplash, 400); }
+else { document.addEventListener('DOMContentLoaded', function(){ setTimeout(killSplash, 400); }); }
 
 /* scroll progress + nav shrink */
 var bar = document.getElementById('progress'), nav = document.getElementById('navbar');
@@ -322,18 +325,21 @@ function onScroll(){
 document.addEventListener('scroll', onScroll, {passive:true}); onScroll();
 
 /* scroll reveal */
-var io = new IntersectionObserver(function(entries){
+if(!('IntersectionObserver' in window)){
+  document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+}
+var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(entries){
   entries.forEach(function(e){
     if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
   });
-}, {threshold:.12, rootMargin:'0px 0px -40px 0px'});
+}, {threshold:.12, rootMargin:'0px 0px -40px 0px'}) : null;
 document.querySelectorAll('.reveal').forEach(function(el, i){
   el.style.transitionDelay = (i % 4) * 70 + 'ms';
-  io.observe(el);
+  if(io) io.observe(el);
 });
 
 /* counters */
-var cio = new IntersectionObserver(function(entries){
+var cio = 'IntersectionObserver' in window ? new IntersectionObserver(function(entries){
   entries.forEach(function(e){
     if(!e.isIntersecting) return;
     cio.unobserve(e.target);
@@ -347,8 +353,9 @@ var cio = new IntersectionObserver(function(entries){
     }
     requestAnimationFrame(step);
   });
-}, {threshold:.5});
-document.querySelectorAll('[data-count]').forEach(function(el){ cio.observe(el); });
+}, {threshold:.5}) : null;
+document.querySelectorAll('[data-count]').forEach(function(el){
+  if(cio) cio.observe(el); else el.textContent = el.dataset.count; });
 
 /* duplicate marquee for seamless loop */
 var mt = document.getElementById('mtrack');
